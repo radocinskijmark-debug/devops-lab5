@@ -1,0 +1,55 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test_app:
+    name: test_app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Show Node version
+        run: node --version
+
+      - name: Run tests
+        run: npm test
+
+  build_app:
+    name: build_app
+    needs: test_app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Show short commit SHA
+        run: echo "Short SHA: ${GITHUB_SHA::7}"
+
+      - name: Build artifact directory
+        run: npm run build
+
+      - name: Show dist contents
+        run: ls -la dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: devops-lab5-${{ github.run_number }}
+          path: dist/
+          retention-days: 7
+          overwrite: true
