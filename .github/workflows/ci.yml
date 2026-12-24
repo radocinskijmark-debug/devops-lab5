@@ -38,7 +38,7 @@ jobs:
           node-version: '20'
 
       - name: Show short commit SHA
-        run: echo "Short SHA: ${GITHUB_SHA::7}"
+        run: echo "SHORT_SHA=${GITHUB_SHA::7}"
 
       - name: Build artifact directory
         run: npm run build
